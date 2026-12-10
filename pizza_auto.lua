@@ -48,11 +48,11 @@ end
 GuiService.ErrorMessageChanged:Connect(rejoin)
 rejoin()
 
--- resume the farm once the character and job remote are there
-if not plr.Character then plr.CharacterAdded:Wait() end
-game:GetService("ReplicatedStorage"):WaitForChild("PackageJob")
-task.wait(8) -- let your data load
+-- panel first, then the farm as soon as the character and job remote exist
 loadstring(game:HttpGet(BASE .. "pizza_gui.lua"))()
+if not plr.Character then plr.CharacterAdded:Wait() end
+plr.Character:WaitForChild("HumanoidRootPart")
+game:GetService("ReplicatedStorage"):WaitForChild("PackageJob")
 if not (isfile and readfile and isfile("pizza_off.txt") and readfile("pizza_off.txt") == "1") and not env.PizzaFarm then
 	loadstring(game:HttpGet(BASE .. "pizza_farm.lua"))()
 end
