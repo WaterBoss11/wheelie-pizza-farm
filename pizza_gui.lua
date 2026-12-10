@@ -47,19 +47,21 @@ button.Activated:Connect(function()
 	paint()
 end)
 
--- drag the panel
-local from, start
+-- drag the panel (mouse or finger)
+local from, start, finger
 frame.InputBegan:Connect(function(i)
-	if i.UserInputType == Enum.UserInputType.MouseButton1 then from, start = i.Position, frame.Position end
+	if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+		from, start, finger = i.Position, frame.Position, i
+	end
 end)
 local c1 = UIS.InputChanged:Connect(function(i)
-	if from and i.UserInputType == Enum.UserInputType.MouseMovement then
+	if from and (i == finger or i.UserInputType == Enum.UserInputType.MouseMovement) then
 		local d = i.Position - from
 		frame.Position = UDim2.new(start.X.Scale, start.X.Offset + d.X, start.Y.Scale, start.Y.Offset + d.Y)
 	end
 end)
 local c2 = UIS.InputEnded:Connect(function(i)
-	if i.UserInputType == Enum.UserInputType.MouseButton1 then from = nil end
+	if i == finger or i.UserInputType == Enum.UserInputType.MouseButton1 then from = nil end
 end)
 gui.Destroying:Connect(function() c1:Disconnect() c2:Disconnect() end)
 
@@ -68,58 +70,5 @@ task.spawn(function()
 		paint()
 		earned.Text = "Session earned: $" .. tostring(game.Players.LocalPlayer:GetAttribute("UB_EarnedSession") or 0)
 		task.wait(0.5)
-	end
-end)
-
--- auto click "Yes" / "Nice" while the farm is on (uses your real mouse)
-local pg = game.Players.LocalPlayer:WaitForChild("PlayerGui")
-local GuiService = game:GetService("GuiService")
-local function shown(o)
-	while o and o:IsA("GuiObject") do
-		if not o.Visible then return false end
-		o = o.Parent
-	end
-	return o ~= nil and o:IsA("ScreenGui") and o.Enabled
-end
-local active = isrbxactive or iswindowactive
-local hasMouse = mousemoveabs and mousemoverel and mouse1click
-local function click(btn)
-	if not hasMouse then -- no mouse functions: fire the button directly
-		if firesignal then
-			firesignal(btn.MouseButton1Click)
-			firesignal(btn.Activated)
-		elseif getconnections then
-			for _, signal in ipairs({ btn.MouseButton1Click, btn.Activated }) do
-				for _, c in ipairs(getconnections(signal)) do pcall(function() c:Fire() end) end
-			end
-		end
-		return
-	end
-	local screen = btn:FindFirstAncestorOfClass("ScreenGui")
-	local p = btn.AbsolutePosition + btn.AbsoluteSize / 2
-	if not screen.IgnoreGuiInset then p += GuiService:GetGuiInset() end
-	mousemoveabs(p.X, p.Y)
-	task.wait(0.05)
-	mousemoverel(1, 1) -- lets Roblox register the hover
-	task.wait(0.05)
-	mouse1click()
-end
-local function find(path)
-	local o = pg
-	for name in path:gmatch("[^.]+") do
-		o = o and o:FindFirstChild(name)
-	end
-	return o
-end
-task.spawn(function()
-	while gui.Parent do
-		if env.PizzaFarm and (not hasMouse or not active or active()) then
-			local nice = find("KUiModal.UiModal.Card.Content.Buttons.Confirm")
-			local label = nice and nice:FindFirstChild("Label", true)
-			if label and label.Text == "Nice" and shown(nice) then click(nice) end
-			local yes = find("KHud.Root.Delivery.Yes")
-			if yes and shown(yes) then click(yes) end
-		end
-		task.wait(0.4)
 	end
 end)
