@@ -15,6 +15,15 @@ local GuiService = game:GetService("GuiService")
 local plr = game:GetService("Players").LocalPlayer
 local placeId = game.PlaceId
 
+-- anti AFK: answer Roblox's idle warning so it doesn't kick after 20 minutes
+plr.Idled:Connect(function()
+	pcall(function()
+		local user = game:GetService("VirtualUser")
+		user:CaptureController()
+		user:ClickButton2(Vector2.new())
+	end)
+end)
+
 -- server change / teleport: run this again on the other side
 local queue = queue_on_teleport or queueonteleport
 	or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
