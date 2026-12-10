@@ -1,8 +1,9 @@
 -- Auto rejoin + resume for the pizza farm (Wheelie Life only).
--- Turn off: delete autoexec/pizza_auto.lua. Pressing STOP in the panel keeps the farm off after rejoins.
+-- Turn off: remove the loadstring from autoexec. Pressing STOP in the panel keeps the farm off after rejoins.
 local GAME_ID = 10752097724
 if game.GameId ~= 0 and game.GameId ~= GAME_ID then return end
-local env = getgenv()
+local env = getgenv and getgenv() or _G
+local BASE = "https://raw.githubusercontent.com/WaterBoss11/wheelie-pizza-farm/main/"
 if env.PizzaAuto then return end
 env.PizzaAuto = true
 
@@ -15,7 +16,13 @@ local plr = game:GetService("Players").LocalPlayer
 local placeId = game.PlaceId
 
 -- server change / teleport: run this again on the other side
-queue_on_teleport([[loadstring(readfile("pizza_auto.lua"))()]])
+local queue = queue_on_teleport or queueonteleport
+	or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
+if queue then
+	queue('loadstring(game:HttpGet("' .. BASE .. 'pizza_auto.lua"))()')
+else
+	warn("Pizza farm: this executor can't queue on teleport, put the loadstring in autoexec")
+end
 
 -- disconnected or kicked: keep trying to join again
 local rejoining = false
@@ -36,7 +43,7 @@ rejoin()
 if not plr.Character then plr.CharacterAdded:Wait() end
 game:GetService("ReplicatedStorage"):WaitForChild("PackageJob")
 task.wait(8) -- let your data load
-loadstring(readfile("pizza_gui.lua"))()
-if not (isfile("pizza_off.txt") and readfile("pizza_off.txt") == "1") and not env.PizzaFarm then
-	loadstring(readfile("pizza_farm.lua"))()
+loadstring(game:HttpGet(BASE .. "pizza_gui.lua"))()
+if not (isfile and readfile and isfile("pizza_off.txt") and readfile("pizza_off.txt") == "1") and not env.PizzaFarm then
+	loadstring(game:HttpGet(BASE .. "pizza_farm.lua"))()
 end

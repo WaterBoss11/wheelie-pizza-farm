@@ -1,6 +1,11 @@
 -- Start/stop panel for pizza_farm.lua
 local UIS = game:GetService("UserInputService")
-local parent = gethui and gethui() or game:GetService("CoreGui")
+local env = getgenv and getgenv() or _G
+local BASE = "https://raw.githubusercontent.com/WaterBoss11/wheelie-pizza-farm/main/"
+local ok, parent = pcall(function() return gethui and gethui() or game:GetService("CoreGui") end)
+if not ok or not pcall(function() return parent:GetChildren() end) then
+	parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+end
 local old = parent:FindFirstChild("PizzaGui")
 if old then old:Destroy() end
 
@@ -27,17 +32,17 @@ local earned = make("TextLabel", 82, 20, "")
 earned.TextSize = 13
 
 local function paint()
-	local on = getgenv().PizzaFarm ~= nil and getgenv().PizzaFarm ~= false
+	local on = env.PizzaFarm ~= nil and env.PizzaFarm ~= false
 	button.Text = on and "STOP" or "START"
 	button.BackgroundColor3 = on and Color3.fromRGB(190, 50, 50) or Color3.fromRGB(40, 160, 80)
 end
 button.Activated:Connect(function()
-	if getgenv().PizzaFarm then
-		getgenv().PizzaFarm = nil
-		writefile("pizza_off.txt", "1") -- stay off after rejoin
+	if env.PizzaFarm then
+		env.PizzaFarm = nil
+		if writefile then writefile("pizza_off.txt", "1") end -- stay off after rejoin
 	else
-		writefile("pizza_off.txt", "0")
-		loadstring(readfile("pizza_farm.lua"))()
+		if writefile then writefile("pizza_off.txt", "0") end
+		loadstring(game:HttpGet(BASE .. "pizza_farm.lua"))()
 	end
 	paint()
 end)
@@ -76,7 +81,20 @@ local function shown(o)
 	end
 	return o ~= nil and o:IsA("ScreenGui") and o.Enabled
 end
+local active = isrbxactive or iswindowactive
+local hasMouse = mousemoveabs and mousemoverel and mouse1click
 local function click(btn)
+	if not hasMouse then -- no mouse functions: fire the button directly
+		if firesignal then
+			firesignal(btn.MouseButton1Click)
+			firesignal(btn.Activated)
+		elseif getconnections then
+			for _, signal in ipairs({ btn.MouseButton1Click, btn.Activated }) do
+				for _, c in ipairs(getconnections(signal)) do pcall(function() c:Fire() end) end
+			end
+		end
+		return
+	end
 	local screen = btn:FindFirstAncestorOfClass("ScreenGui")
 	local p = btn.AbsolutePosition + btn.AbsoluteSize / 2
 	if not screen.IgnoreGuiInset then p += GuiService:GetGuiInset() end
@@ -95,7 +113,7 @@ local function find(path)
 end
 task.spawn(function()
 	while gui.Parent do
-		if getgenv().PizzaFarm and (not isrbxactive or isrbxactive()) then
+		if env.PizzaFarm and (not hasMouse or not active or active()) then
 			local nice = find("KUiModal.UiModal.Card.Content.Buttons.Confirm")
 			local label = nice and nice:FindFirstChild("Label", true)
 			if label and label.Text == "Nice" and shown(nice) then click(nice) end

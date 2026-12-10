@@ -1,13 +1,14 @@
--- Wheelie Life pizza autofarm. Stop with: getgenv().PizzaFarm = nil
+-- Wheelie Life pizza autofarm. Stop with the panel STOP button
+local env = getgenv and getgenv() or _G
 local run = {}
-getgenv().PizzaFarm = run
+env.PizzaFarm = run
 local plr = game.Players.LocalPlayer
 local remote = game.ReplicatedStorage.PackageJob
 local Http = game:GetService("HttpService")
 -- fixed position: the circle model unloads when you are far away
 local PICKUP = Vector3.new(-21400, 1.48, -8307)
 
-local function alive() return getgenv().PizzaFarm == run end
+local function alive() return env.PizzaFarm == run end
 local function carrying() return plr:GetAttribute("UB_PkgState") == "carry" end
 
 local function tp(pos)
@@ -27,8 +28,8 @@ local function hold(pos, secs, done)
 	return done()
 end
 
-if getgenv().PizzaConn then getgenv().PizzaConn:Disconnect() end
-getgenv().PizzaConn = remote.OnClientEvent:Connect(function(kind, data)
+if env.PizzaConn then env.PizzaConn:Disconnect() end
+env.PizzaConn = remote.OnClientEvent:Connect(function(kind, data)
 	if alive() and kind == "offer" and data and data.job == "pizza" then
 		remote:FireServer("accept", "pizza")
 	end
