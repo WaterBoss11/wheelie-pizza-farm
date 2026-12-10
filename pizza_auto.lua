@@ -53,6 +53,7 @@ loadstring(game:HttpGet(BASE .. "pizza_gui.lua"))()
 if not plr.Character then plr.CharacterAdded:Wait() end
 plr.Character:WaitForChild("HumanoidRootPart")
 game:GetService("ReplicatedStorage"):WaitForChild("PackageJob")
+task.spawn(function() loadstring(game:HttpGet(BASE .. "pizza_stats.lua"))() end)
 if not (isfile and readfile and isfile("pizza_off.txt") and readfile("pizza_off.txt") == "1") and not env.PizzaFarm then
 	loadstring(game:HttpGet(BASE .. "pizza_farm.lua"))()
 end
