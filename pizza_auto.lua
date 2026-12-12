@@ -48,6 +48,8 @@ end
 GuiService.ErrorMessageChanged:Connect(rejoin)
 rejoin()
 
+pcall(function() loadstring(game:HttpGet(BASE .. "pizza_powersave.lua"))() end)
+
 -- panel first, then the farm as soon as the character and job remote exist
 loadstring(game:HttpGet(BASE .. "pizza_gui.lua"))()
 if not plr.Character then plr.CharacterAdded:Wait() end
