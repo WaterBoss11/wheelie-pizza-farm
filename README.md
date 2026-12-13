@@ -11,9 +11,14 @@ Needs `loadstring` and `game:HttpGet`. Auto rejoin also needs `queue_on_teleport
 ## Panel
 
 Drag the panel anywhere (mouse or touch). It has:
-- A **Pizza / Presents** switch — pick which farm runs. Pizza pays far more (~$7,900/min); Presents is the winter-event mode that teleports to every present on the map and collects it forever as more spawn in (~$1,100/min — slower because it's capped by the game server's own pickup-check speed, not the script).
+- A **Pizza / Presents / XP** switch — pick which farm runs:
+  - **Pizza**: delivers pizza jobs non-stop. Pays the most, ~$7,900/min. Doesn't give XP (pizza jobs never do, in this game).
+  - **Presents**: teleports to winter-event presents. Only works while a staff member has a `presents`/`presenthunt` event actively running on the server — it's a timed admin event, not a permanent feature, so the models can still be sitting on the map after it ends and simply won't give anything. When it is active it's slow anyway (~$1,100/min, capped by the server's own pickup-check speed).
+  - **XP**: get on your own bike first, then start this mode. It holds throttle + the wheelie toggle for you (riding and wheelieing is what actually gives XP — jobs don't). Measured about 340 XP/min. It won't try to summon or buy you a bike; you have to already be seated.
 - A big **START/STOP** button. Stopping writes `pizza_off.txt` so it also stays off after a rejoin, until you press Start again.
 - **Power-save** and **Blackout** switches (see below) — flip live, no rejoin needed.
+
+Roblox also pauses gameplay physics/input whenever the window loses focus or is minimized (`Player.GameplayPaused`), which would silently stop every mode above. `pizza_nopause.lua` forces that back off automatically so farming keeps running minimized, blacked out, or alt-tabbed away.
 
 Everything the panel does can also be set by hand with `writefile`/`readfile` in your executor workspace, using the files named below — handy for setting things up before you even join.
 
