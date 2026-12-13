@@ -16,7 +16,7 @@ Drag the panel anywhere (mouse or touch). It has:
   - **Presents**: teleports to winter-event presents. Only works while a staff member has a `presents`/`presenthunt` event actively running on the server — it's a timed admin event, not a permanent feature, so the models can still be sitting on the map after it ends and simply won't give anything. When it is active it's slow anyway (~$1,100/min, capped by the server's own pickup-check speed).
   - **XP**: get on your own bike first, then start this mode. It holds throttle + the wheelie toggle for you (riding and wheelieing is what actually gives XP — jobs don't). Measured about 340 XP/min. It won't try to summon or buy you a bike; you have to already be seated.
 - A big **START/STOP** button. Stopping writes `pizza_off.txt` so it also stays off after a rejoin, until you press Start again.
-- **Power-save** and **Blackout** switches (see below) — flip live, no rejoin needed.
+- **Power-save**, **Blackout** and **Fly** switches (see below) — flip live, no rejoin needed.
 
 Roblox also pauses gameplay physics/input whenever the window loses focus or is minimized (`Player.GameplayPaused`), which would silently stop every mode above. `pizza_nopause.lua` forces that back off automatically so farming keeps running minimized, blacked out, or alt-tabbed away.
 
@@ -30,3 +30,5 @@ Power-save (on by default): caps the frame rate, drops graphics quality to the l
 - `pizza_radius.txt` containing a number of studs — change how much world stays loaded (default 400; too low can unload the pickup spot). Tested at 150 with the farm still earning normally.
 
 Fully black screen (optional, off by default so friends watching aren't affected): the panel's Blackout switch, or `writefile("pizza_blackout.txt", "1")` in your executor workspace, covers the game in solid black. The farm panel stays visible on top. Switch it off to see the game again — no rejoin needed either way. This only hides what you see; it doesn't lower GPU/CPU use further. For that, minimizing the Roblox window (or switching focus away from it) does far more, since Windows throttles a minimized game's rendering almost to nothing — that's the real "render nothing."
+
+Fly (off by default, purely for show — doesn't farm anything): the panel's Fly switch, or `writefile("pizza_fly.txt", "1")`, lifts you off the ground, climbs to cruise height, and flies you forward holding a nose-up wheelie lean the whole way. Steer with A/D, nudge altitude with W/S. Turning it off (switch, or `"0"`) lands you safely wherever you're flying over instead of dropping you. Starting a farm mode or switching mode turns Fly off, and turning Fly on stops whatever farm was running — they don't run together.
