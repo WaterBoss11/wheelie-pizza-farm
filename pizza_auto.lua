@@ -57,6 +57,8 @@ if not plr.Character then plr.CharacterAdded:Wait() end
 plr.Character:WaitForChild("HumanoidRootPart")
 game:GetService("ReplicatedStorage"):WaitForChild("PackageJob")
 task.spawn(function() loadstring(game:HttpGet(BASE .. "pizza_stats.lua"))() end)
-if not (isfile and readfile and isfile("pizza_off.txt") and readfile("pizza_off.txt") == "1") and not env.PizzaFarm then
-	loadstring(game:HttpGet(BASE .. "pizza_farm.lua"))()
+local off = isfile and readfile and isfile("pizza_off.txt") and readfile("pizza_off.txt") == "1"
+local mode = (isfile and readfile and isfile("pizza_mode.txt") and readfile("pizza_mode.txt"):gsub("%s+", "")) or "pizza"
+if not off and not env.PizzaFarm and not env.PresentsFarm then
+	loadstring(game:HttpGet(BASE .. (mode == "presents" and "pizza_presents.lua" or "pizza_farm.lua")))()
 end
