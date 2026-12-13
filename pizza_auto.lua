@@ -50,6 +50,7 @@ rejoin()
 
 pcall(function() loadstring(game:HttpGet(BASE .. "pizza_powersave.lua"))() end)
 pcall(function() loadstring(game:HttpGet(BASE .. "pizza_blackout.lua"))() end)
+pcall(function() loadstring(game:HttpGet(BASE .. "pizza_nopause.lua"))() end)
 
 -- panel first, then the farm as soon as the character and job remote exist
 loadstring(game:HttpGet(BASE .. "pizza_gui.lua"))()
@@ -59,6 +60,7 @@ game:GetService("ReplicatedStorage"):WaitForChild("PackageJob")
 task.spawn(function() loadstring(game:HttpGet(BASE .. "pizza_stats.lua"))() end)
 local off = isfile and readfile and isfile("pizza_off.txt") and readfile("pizza_off.txt") == "1"
 local mode = (isfile and readfile and isfile("pizza_mode.txt") and readfile("pizza_mode.txt"):gsub("%s+", "")) or "pizza"
-if not off and not env.PizzaFarm and not env.PresentsFarm then
-	loadstring(game:HttpGet(BASE .. (mode == "presents" and "pizza_presents.lua" or "pizza_farm.lua")))()
+local FARM_SCRIPTS = { pizza = "pizza_farm.lua", presents = "pizza_presents.lua", xp = "pizza_xp.lua" }
+if not off and not env.PizzaFarm and not env.PresentsFarm and not env.XpFarm then
+	loadstring(game:HttpGet(BASE .. (FARM_SCRIPTS[mode] or FARM_SCRIPTS.pizza)))()
 end

@@ -27,6 +27,7 @@ local PALETTE = {
 	panel = Color3.fromRGB(32, 34, 42),
 	accent = Color3.fromRGB(255, 140, 66), -- pizza orange
 	accent2 = Color3.fromRGB(86, 180, 255), -- presents blue
+	accent3 = Color3.fromRGB(196, 140, 255), -- xp purple
 	good = Color3.fromRGB(67, 181, 129),
 	bad = Color3.fromRGB(237, 66, 69),
 	dim = Color3.fromRGB(58, 60, 70),
@@ -34,12 +35,18 @@ local PALETTE = {
 	sub = Color3.fromRGB(160, 163, 175),
 }
 
+local MODES = {
+	{ id = "pizza", label = "🍕 Pizza", title = "🍕 Pizza Farm", color = PALETTE.accent, script = "pizza_farm.lua", env = "PizzaFarm" },
+	{ id = "presents", label = "🎁 Presents", title = "🎁 Presents Farm", color = PALETTE.accent2, script = "pizza_presents.lua", env = "PresentsFarm" },
+	{ id = "xp", label = "✨ XP", title = "✨ XP Farm", color = PALETTE.accent3, script = "pizza_xp.lua", env = "XpFarm" },
+}
+
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.IgnoreGuiInset = "PizzaGui", false, 1000, false
 gui.Parent = parent
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(240, 300)
+frame.Size = UDim2.fromOffset(270, 300)
 frame.Position = UDim2.new(0, 20, 0.35, 0)
 frame.BackgroundColor3 = PALETTE.bg
 frame.Active = true
@@ -101,34 +108,43 @@ local modeLayout = Instance.new("UIListLayout", modeRow)
 modeLayout.FillDirection = Enum.FillDirection.Horizontal
 modeLayout.Padding = UDim.new(0, 6)
 
-local pizzaBtn = Instance.new("TextButton")
-local presentsBtn = Instance.new("TextButton")
-for _, b in ipairs({ pizzaBtn, presentsBtn }) do
-	b.Size = UDim2.new(0.5, -3, 1, 0)
+local modeBtns = {}
+for _, m in ipairs(MODES) do
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1 / #MODES, -4, 1, 0)
 	b.Font = Enum.Font.GothamBold
-	b.TextSize = 14
+	b.TextSize = 13
 	b.AutoButtonColor = false
+	b.Text = m.label
 	b.Parent = modeRow
 	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+	modeBtns[m.id] = b
 end
-pizzaBtn.Text, presentsBtn.Text = "🍕 Pizza", "🎁 Presents"
+
+local function findMode(id)
+	for _, m in ipairs(MODES) do if m.id == id then return m end end
+	return MODES[1]
+end
 
 local function paintMode()
-	local onPizza = mode == "pizza"
-	pizzaBtn.BackgroundColor3 = onPizza and PALETTE.accent or PALETTE.dim
-	pizzaBtn.TextColor3 = onPizza and Color3.new(0, 0, 0) or PALETTE.sub
-	presentsBtn.BackgroundColor3 = (not onPizza) and PALETTE.accent2 or PALETTE.dim
-	presentsBtn.TextColor3 = (not onPizza) and Color3.new(0, 0, 0) or PALETTE.sub
-	title.Text = onPizza and "🍕 Pizza Farm" or "🎁 Presents Farm"
+	for _, m in ipairs(MODES) do
+		local on = m.id == mode
+		local b = modeBtns[m.id]
+		b.BackgroundColor3 = on and m.color or PALETTE.dim
+		b.TextColor3 = on and Color3.new(0, 0, 0) or PALETTE.sub
+	end
+	title.Text = findMode(mode).title
 end
 paintMode()
 
-local function farmScript() return mode == "pizza" and "pizza_farm.lua" or "pizza_presents.lua" end
+local function farmScript() return findMode(mode).script end
 local function stopFarm()
-	env.PizzaFarm = nil
-	env.PresentsFarm = nil
+	for _, m in ipairs(MODES) do env[m.env] = nil end
 end
-local function isRunning() return env.PizzaFarm ~= nil or env.PresentsFarm ~= nil end
+local function isRunning()
+	for _, m in ipairs(MODES) do if env[m.env] ~= nil then return true end end
+	return false
+end
 
 local button -- forward-declared START/STOP button, painted below
 local function paintButton()
@@ -150,8 +166,9 @@ local function setMode(newMode)
 	end
 	paintButton()
 end
-pizzaBtn.Activated:Connect(function() setMode("pizza") end)
-presentsBtn.Activated:Connect(function() setMode("presents") end)
+for _, m in ipairs(MODES) do
+	modeBtns[m.id].Activated:Connect(function() setMode(m.id) end)
+end
 
 -- big start/stop button
 button = Instance.new("TextButton")
@@ -255,7 +272,12 @@ makeToggle(6, "⬛ Blackout", "pizza_blackout.txt", false)
 task.spawn(function()
 	while gui.Parent do
 		paintButton()
-		earned.Text = "Session earned: $" .. tostring(game.Players.LocalPlayer:GetAttribute("UB_EarnedSession") or 0)
+		local plr = game.Players.LocalPlayer
+		if mode == "xp" then
+			earned.Text = "Session XP: +" .. tostring(plr:GetAttribute("UB_ExpSession") or 0)
+		else
+			earned.Text = "Session earned: $" .. tostring(plr:GetAttribute("UB_EarnedSession") or 0)
+		end
 		task.wait(0.5)
 	end
 end)
