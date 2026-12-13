@@ -46,7 +46,7 @@ gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.IgnoreGuiInset = "PizzaGui", f
 gui.Parent = parent
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(270, 300)
+frame.Size = UDim2.fromOffset(270, 332)
 frame.Position = UDim2.new(0, 20, 0.35, 0)
 frame.BackgroundColor3 = PALETTE.bg
 frame.Active = true
@@ -162,6 +162,7 @@ local function setMode(newMode)
 	paintMode()
 	if wasRunning then
 		task.wait(0.1)
+		fset("pizza_fly.txt", "0") -- flying and farming don't mix
 		loadstring(game:HttpGet(BASE .. farmScript()))()
 	end
 	paintButton()
@@ -188,6 +189,7 @@ button.Activated:Connect(function()
 		fset("pizza_off.txt", "1")
 	else
 		fset("pizza_off.txt", "0")
+		fset("pizza_fly.txt", "0") -- flying and farming don't mix
 		loadstring(game:HttpGet(BASE .. farmScript()))()
 	end
 	paintButton()
@@ -267,6 +269,13 @@ end
 
 makeToggle(5, "⚡ Power-save", "pizza_powersave.txt", true)
 makeToggle(6, "⬛ Blackout", "pizza_blackout.txt", false)
+makeToggle(7, "🛸 Fly", "pizza_fly.txt", false, function(on)
+	if on then
+		stopFarm()
+		paintButton()
+		pcall(function() loadstring(game:HttpGet(BASE .. "pizza_fly.lua"))() end)
+	end
+end)
 
 -- keep earned text and button state current (e.g. if something else stops the farm)
 task.spawn(function()
