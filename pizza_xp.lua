@@ -4,6 +4,7 @@
 local env = getgenv and getgenv() or _G
 local run = {}
 env.XpFarm = run
+env.XpFarmStatus = "Get on your bike!"
 local plr = game.Players.LocalPlayer
 
 local THROTTLE = 0x57 -- W
@@ -48,6 +49,7 @@ task.spawn(function()
 	while alive() do
 		if not mounted() then
 			releaseAll()
+			env.XpFarmStatus = "Get on your bike!"
 			if not told then
 				print("XP farm: get on your own bike, I'll take it from there")
 				told = true
@@ -62,18 +64,23 @@ task.spawn(function()
 				stuckSince = stuckSince or os.clock()
 				if os.clock() - stuckSince > 2.5 then
 					-- stuck on something: back off and try again
+					env.XpFarmStatus = "Stuck, backing up..."
 					release(THROTTLE)
 					release(WHEELIE)
 					hold(BRAKE)
 					task.wait(0.6)
 					release(BRAKE)
 					stuckSince = nil
+				else
+					env.XpFarmStatus = "Farming XP"
 				end
 			else
 				stuckSince = nil
+				env.XpFarmStatus = "Farming XP"
 			end
 			task.wait(0.2)
 		end
 	end
 	releaseAll()
+	if env.XpFarmStatus then env.XpFarmStatus = nil end
 end)

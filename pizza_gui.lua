@@ -274,7 +274,8 @@ task.spawn(function()
 		paintButton()
 		local plr = game.Players.LocalPlayer
 		if mode == "xp" then
-			earned.Text = "Session XP: +" .. tostring(plr:GetAttribute("UB_ExpSession") or 0)
+			local status = env.XpFarmStatus
+			earned.Text = (status and env.XpFarm and (status .. "  ·  ") or "") .. "Session XP: +" .. tostring(plr:GetAttribute("UB_ExpSession") or 0)
 		else
 			earned.Text = "Session earned: $" .. tostring(plr:GetAttribute("UB_EarnedSession") or 0)
 		end
