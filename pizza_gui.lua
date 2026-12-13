@@ -282,7 +282,9 @@ task.spawn(function()
 	while gui.Parent do
 		paintButton()
 		local plr = game.Players.LocalPlayer
-		if mode == "xp" then
+		if env.PizzaFlyStatus then
+			earned.Text = "🛸 " .. env.PizzaFlyStatus
+		elseif mode == "xp" then
 			local status = env.XpFarmStatus
 			earned.Text = (status and env.XpFarm and (status .. "  ·  ") or "") .. "Session XP: +" .. tostring(plr:GetAttribute("UB_ExpSession") or 0)
 		else
